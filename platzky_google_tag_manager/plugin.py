@@ -21,6 +21,26 @@ ConsentType = Literal[
 ]
 ConsentStatus = Literal["granted", "denied"]
 
+# Forwards Platzky "platzky:track" events to the GTM dataLayer, which queues pushes until the
+# container loads, so no buffering is needed. Props are nested under "platzky" so they cannot
+# clash with GTM's special keys (event, eventCallback, ecommerce, gtm.*). GTM merges pushes
+# recursively, so a null push first resets "platzky" and one event's props cannot leak into the
+# next. Props are shallow-copied so GTM can never annotate the shared event detail.
+TRACK_LISTENER = """\
+<!-- Platzky track events -->
+<script>
+window.dataLayer = window.dataLayer || [];
+document.addEventListener("platzky:track", function (event) {
+  window.dataLayer.push({ platzky: null });
+  window.dataLayer.push({
+    event: event.detail.name,
+    platzky: Object.assign({}, event.detail.props)
+  });
+});
+</script>
+<!-- End Platzky track events -->
+"""
+
 
 class _Config(BaseModel):
     """Internal config model for the Google Tag Manager plugin."""
@@ -75,7 +95,7 @@ class GoogleTagManagerPlugin(HtmlInjectorPluginBase):
         )
 
     def get_head_html(self) -> str:
-        """Return the consent default (if configured) and GTM script tag for ``<head>``."""
+        """Return consent default (if set), track listener and GTM script for ``<head>``."""
         gtm_id = self._gtm_id
         gtm_script = (
             "<!-- Google Tag Manager -->\n"
@@ -86,7 +106,7 @@ class GoogleTagManagerPlugin(HtmlInjectorPluginBase):
             "})(window,document,'script','dataLayer','" + gtm_id + "');</script>\n"
             "<!-- End Google Tag Manager -->\n"
         )
-        return self._get_consent_default_html() + gtm_script
+        return self._get_consent_default_html() + TRACK_LISTENER + gtm_script
 
     def get_body_html(self) -> str:
         """Return the GTM noscript iframe for injection at the start of ``<body>``."""
