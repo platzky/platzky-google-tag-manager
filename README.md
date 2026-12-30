@@ -100,7 +100,9 @@ what leaves the browser. To send nothing until the visitor agrees:
    instead of on page load. A tag blocked for missing consent does not fire once consent is
    granted, so with a page-load trigger the page on which the visitor accepts is not counted. If
    the CMP does not push that event on every page load, keep the page-load trigger too. Set the
-   tag to fire once per page, and check both cases in GTM's preview mode.
+   tag to fire once per event, not once per page: an attempt blocked for missing consent uses up
+   the once-per-page limit. Check first-page acceptance and a returning visit in GTM's preview
+   mode.
 
 Events that GTM processes while consent is denied are not sent later. Events still queued when
 consent is granted, for example before `gtm.js` loads, may be sent.
