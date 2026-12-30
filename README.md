@@ -96,8 +96,14 @@ what leaves the browser. To send nothing until the visitor agrees:
    tags still send cookieless pings while consent is denied. For Google Ads tags, do the same with
    `ad_storage`, and deny it by default too.
 3. Use a consent banner (CMP) that updates the consent state to `granted` when the visitor accepts.
+4. Fire the Google tag on the event your CMP pushes to the `dataLayer` after each consent update,
+   instead of on page load. A tag blocked for missing consent does not fire once consent is
+   granted, so with a page-load trigger the page on which the visitor accepts is not counted. If
+   the CMP does not push that event on every page load, keep the page-load trigger too. Set the
+   tag to fire once per page, and check both cases in GTM's preview mode.
 
-Events that happen before consent is granted are not sent later.
+Events that GTM processes while consent is denied are not sent later. Events still queued when
+consent is granted, for example before `gtm.js` loads, may be sent.
 
 **GA4 caveats**
 

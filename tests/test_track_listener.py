@@ -4,13 +4,14 @@ from typing import Any
 
 from platzky_google_tag_manager.plugin import GoogleTagManagerPlugin
 
-# Stubs the browser globals the listener touches, runs the rendered inline script, then plays
-# the scenario given as JS source. Prints the final window.dataLayer as JSON.
+# Stubs the browser globals the listener touches, runs the setup, the rendered inline script and
+# the scenario (setup and scenario are JS source). Prints the final window.dataLayer as JSON.
 HARNESS = """
 globalThis.window = globalThis;
 globalThis.document = new EventTarget();
 const emit = (name, props) =>
   document.dispatchEvent(new CustomEvent("platzky:track", { detail: { name, props } }));
+%s
 %s
 %s
 console.log(JSON.stringify(window.dataLayer));
@@ -30,8 +31,8 @@ def _inline_listener() -> str:
     return listener
 
 
-def _run(scenario: str, listener: str | None = None) -> str:
-    script = HARNESS % (_inline_listener() if listener is None else listener, scenario)
+def _run(scenario: str, listener: str | None = None, setup: str = "") -> str:
+    script = HARNESS % (setup, _inline_listener() if listener is None else listener, scenario)
     result = subprocess.run(
         ["node", "-e", script], capture_output=True, text=True, check=True, timeout=30
     )
@@ -72,9 +73,12 @@ def test_each_event_is_preceded_by_its_own_reset():
 
 
 def test_existing_data_layer_is_kept():
-    scenario = 'window.dataLayer = [{ before: 1 }]; emit("a", {});'
+    setup = "window.dataLayer = [{ before: 1 }];"
 
-    assert _run(scenario) == '[{"before":1},{"platzky":null},{"event":"a","platzky":{}}]'
+    assert (
+        _run('emit("a", {});', setup=setup)
+        == '[{"before":1},{"platzky":null},{"event":"a","platzky":{}}]'
+    )
 
 
 def test_frozen_detail_passes_unchanged():
