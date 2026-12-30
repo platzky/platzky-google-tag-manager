@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## [0.2.4](https://github.com/platzky/platzky-google-tag-manager/compare/v0.2.3...v0.2.4) (2026-12-30)
+
+
+### Features
+
+* forward platzky:track events to the GTM dataLayer ([#31](https://github.com/platzky/platzky-google-tag-manager/issues/31)) ([e6c554f](https://github.com/platzky/platzky-google-tag-manager/commit/e6c554f4964bfe1e369c2b88c12cac418938c6e0))
+
 ## [0.2.3](https://github.com/platzky/platzky-google-tag-manager/compare/v0.2.2...v0.2.3) (2026-07-15)
 
 
