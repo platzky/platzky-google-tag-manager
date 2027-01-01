@@ -15,10 +15,10 @@ google_tag_manager = "platzky_google_tag_manager:GoogleTagManagerPlugin"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3.4"
-black = "^26.5.1"
-ruff = "^0.16.9"
+black = "^26.12.0"
+ruff = "^0.17.8"
 pyright = "^1.1.414"
-coverage = "^7.16.2"
+coverage = "^7.18.1"
 interrogate = "^1.7.0"
 
 [tool.black]
