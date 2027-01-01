@@ -14,7 +14,7 @@ platzky = "^2.0.0a24"
 google_tag_manager = "platzky_google_tag_manager:GoogleTagManagerPlugin"
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^8.3.4"
+pytest = "^9.2.0"
 black = "^26.5.1"
 ruff = "^0.16.9"
 pyright = "^1.1.414"
